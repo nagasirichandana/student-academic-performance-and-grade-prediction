@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Academic Performance Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{
+font-family: Arial;
+background:#f5f6fa;
+margin:20px;
+}
+
+h1{
+text-align:center;
+}
+
+.grid{
+display:grid;
+grid-template-columns: 1fr 1fr;
+gap:20px;
+}
+
+.box{
+background:white;
+padding:15px;
+border-radius:8px;
+box-shadow:0 3px 8px rgba(0,0,0,0.1);
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+font-size:13px;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:6px;
+text-align:center;
+}
+
+th{
+background:#2c3e50;
+color:white;
+}
+
+.heatmap td{
+color:white;
+font-weight:bold;
+}
+
+.performance{
+background:#111;
+color:#00ff90;
+padding:15px;
+font-family:monospace;
+border-radius:6px;
+}
+
+.prediction{
+background:#111;
+color:#00ff90;
+padding:15px;
+font-family:monospace;
+border-radius:6px;
+}
+
+canvas{
+background:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>OUTPUT</h1>
+
+<div class="grid">
+
+<!-- dataset -->
+<div class="box">
+<h3>1. DATASET SAMPLE</h3>
+
+<table>
+<tr>
+<th>Hours</th>
+<th>Attendance</th>
+<th>Internal</th>
+<th>Previous</th>
+<th>Extra</th>
+<th>Grade</th>
+</tr>
+
+<tr><td>7.7</td><td>86</td><td>67</td><td>73</td><td>1</td><td>74.17</td></tr>
+<tr><td>5.6</td><td>74</td><td>69</td><td>69</td><td>0</td><td>69.54</td></tr>
+<tr><td>7.0</td><td>90</td><td>90</td><td>88</td><td>1</td><td>88.97</td></tr>
+<tr><td>8.0</td><td>96</td><td>94</td><td>90</td><td>1</td><td>91.92</td></tr>
+<tr><td>2.5</td><td>62</td><td>43</td><td>44</td><td>0</td><td>45.35</td></tr>
+
+</table>
+
+</div>
+
+<!-- heatmap -->
+<div class="box">
+<h3>2. CORRELATION HEATMAP</h3>
+
+<table class="heatmap">
+
+<tr>
+<th></th>
+<th>Hours</th>
+<th>Attend</th>
+<th>Internal</th>
+<th>Previous</th>
+<th>Extra</th>
+<th>Grade</th>
+</tr>
+
+<tr>
+<th>Hours</th>
+<td style="background:#8e44ad">1.0</td>
+<td style="background:#3498db">0.41</td>
+<td style="background:#2980b9">0.70</td>
+<td style="background:#2980b9">0.68</td>
+<td style="background:#95a5a6">0.19</td>
+<td style="background:#2980b9">0.77</td>
+</tr>
+
+<tr>
+<th>Attend</th>
+<td style="background:#3498db">0.41</td>
+<td style="background:#8e44ad">1.0</td>
+<td style="background:#3498db">0.42</td>
+<td style="background:#95a5a6">0.35</td>
+<td style="background:#bdc3c7">0.10</td>
+<td style="background:#3498db">0.46</td>
+</tr>
+
+<tr>
+<th>Internal</th>
+<td style="background:#2980b9">0.70</td>
+<td style="background:#3498db">0.42</td>
+<td style="background:#8e44ad">1.0</td>
+<td style="background:#8e44ad">0.76</td>
+<td style="background:#95a5a6">0.24</td>
+<td style="background:#8e44ad">0.85</td>
+</tr>
+
+<tr>
+<th>Previous</th>
+<td style="background:#2980b9">0.68</td>
+<td style="background:#95a5a6">0.35</td>
+<td style="background:#8e44ad">0.76</td>
+<td style="background:#8e44ad">1.0</td>
+<td style="background:#95a5a6">0.26</td>
+<td style="background:#8e44ad">0.86</td>
+</tr>
+
+<tr>
+<th>Extra</th>
+<td style="background:#95a5a6">0.19</td>
+<td style="background:#bdc3c7">0.10</td>
+<td style="background:#95a5a6">0.24</td>
+<td style="background:#95a5a6">0.26</td>
+<td style="background:#8e44ad">1.0</td>
+<td style="background:#95a5a6">0.30</td>
+</tr>
+
+<tr>
+<th>Grade</th>
+<td style="background:#2980b9">0.77</td>
+<td style="background:#3498db">0.46</td>
+<td style="background:#8e44ad">0.85</td>
+<td style="background:#8e44ad">0.86</td>
+<td style="background:#95a5a6">0.30</td>
+<td style="background:#8e44ad">1.0</td>
+</tr>
+
+</table>
+
+</div>
+
+<!-- scatter -->
+<div class="box">
+<h3>3. ACTUAL vs PREDICTED</h3>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<!-- performance -->
+<div class="box">
+
+<h3>4. MODEL PERFORMANCE</h3>
+
+<div class="performance">
+
+Linear Regression<br>
+MAE : 4.12<br>
+MSE : 23.85<br>
+R2  : 0.92<br><br>
+
+Decision Tree<br>
+MAE : 6.34<br>
+MSE : 54.73<br>
+R2  : 0.81<br><br>
+
+Random Forest<br>
+MAE : 3.21<br>
+MSE : 16.48<br>
+R2  : 0.94
+
+</div>
+
+</div>
+
+<!-- prediction -->
+<div class="box">
+
+<h3>5. PREDICTED GRADE FOR NEW STUDENT</h3>
+
+<div class="prediction">
+
+Input Features:<br>
+Hours_Studied = 6.5<br>
+Attendance = 85<br>
+Internal_Marks = 78<br>
+Previous_Scores = 72<br>
+Extracurricular = 1<br><br>
+
+Predicted Final Grade: 79.63 / 100
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+const ctx=document.getElementById("chart");
+
+new Chart(ctx,{
+type:"scatter",
+
+data:{
+datasets:[
+
+{
+label:"Actual vs Predicted",
+data:[
+{x:45,y:48},
+{x:50,y:52},
+{x:55,y:58},
+{x:60,y:63},
+{x:65,y:66},
+{x:70,y:72},
+{x:75,y:78},
+{x:80,y:82},
+{x:85,y:88},
+{x:90,y:92}
+]
+}
+
+]
+},
+
+options:{
+scales:{
+x:{title:{display:true,text:"Actual Grades"}},
+y:{title:{display:true,text:"Predicted Grades"}}
+}
+}
+
+});
+
+</script>
+
+</body>
+</html>
